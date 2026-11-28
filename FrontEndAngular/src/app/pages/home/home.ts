@@ -1,14 +1,15 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ApiService } from '../../services/api.service';
 
 type Perfil = 'admin' | 'cliente';
 type Status = 'disponivel' | 'reservado' | 'emprestado';
 type Tema = 'claro' | 'escuro';
 
 interface Livro {
-  id: number;
+  id: string | number;
   titulo: string;
   autor: string;
   genero: string;
@@ -35,9 +36,11 @@ const CORES = ['#2f4858', '#4a5d4f', '#6b4f4a', '#3d3f5c', '#5c5a3d', '#35566b']
   templateUrl: './home.component.html',
   styleUrl: './home.css',
 })
-export class Home {
+export class Home implements OnInit {
+  private readonly api = inject(ApiService);
+  statusNode = signal('Conectando ao backend Node...');
   // ---- Usuário (troque pelo seu login/API) ----
-  usuario = signal<{ nome: string; perfil: Perfil }>({ nome: 'Marina', perfil: 'admin' });
+  usuario = signal<{ nome: string; perfil: Perfil }>(this.usuarioInicial());
 
   // ---- Tema ----
   tema = signal<Tema>(this.temaInicial());
@@ -52,6 +55,24 @@ export class Home {
     { id: 6, titulo: 'Sagarana', autor: 'João Guimarães Rosa', genero: 'Contos', ano: 1946, status: 'disponivel' },
     { id: 7, titulo: 'Laços de Família', autor: 'Clarice Lispector', genero: 'Contos', ano: 1960, status: 'disponivel' },
   ]);
+
+  ngOnInit() {
+    this.api.statusNode().subscribe({
+      next: ({ mensagem }) => this.statusNode.set(mensagem),
+      error: () => this.statusNode.set('Backend Node indisponível'),
+    });
+    this.api.listarLivros().subscribe({
+      next: livros => this.livros.set(livros.map(livro => ({
+        id: livro.id,
+        titulo: livro.titulo,
+        autor: livro.autor,
+        genero: livro.categoria,
+        ano: livro.anoPublicacao,
+        status: 'disponivel',
+      }))),
+      error: () => this.erro.set('Não foi possível carregar os livros do backend Spring.'),
+    });
+  }
 
   // ---- Estado de tela ----
   filtro = signal<Filtro>({ ...FILTRO_INICIAL });
@@ -130,17 +151,34 @@ export class Home {
 
   // ---- Ações do administrador ----
   salvar() {
-    const id = Math.max(0, ...this.livros().map(l => l.id)) + 1;
-    this.livros.update(l => [{ ...this.novo, id, status: 'disponivel' }, ...l]);
-    this.novo = this.novoVazio();
-    this.formAberto.set(false);
+    this.api.criarLivro({
+      titulo: this.novo.titulo,
+      autor: this.novo.autor,
+      editora: 'Não informada',
+      anoPublicacao: Number(this.novo.ano),
+      isbn: 'Não informado',
+      categoria: this.novo.genero,
+      disponivel: true,
+    }).subscribe({
+      next: livro => {
+        this.livros.update(lista => [{ ...this.novo, id: livro.id, status: 'disponivel' }, ...lista]);
+        this.novo = this.novoVazio();
+        this.formAberto.set(false);
+      },
+      error: () => this.erro.set('Não foi possível salvar o livro no backend Spring.'),
+    });
   }
 
-  remover(id: number, titulo: string) {
-    if (confirm(`Remover "${titulo}" do acervo?`)) this.livros.update(l => l.filter(x => x.id !== id));
+  remover(id: string | number, titulo: string) {
+    if (confirm(`Remover "${titulo}" do acervo?`)) {
+      this.api.excluirLivro(String(id)).subscribe({
+        next: () => this.livros.update(l => l.filter(x => x.id !== id)),
+        error: () => this.erro.set('Não foi possível remover o livro do backend Spring.'),
+      });
+    }
   }
 
-  alterarStatus(id: number, status: Status) {
+  alterarStatus(id: string | number, status: Status) {
     this.livros.update(l => l.map(x => x.id === id
       ? { ...x, status, reservadoPor: status === 'reservado' ? x.reservadoPor : undefined }
       : x));
@@ -153,7 +191,7 @@ export class Home {
     catch (e) { this.erro.set(String(e)); }
   }
 
-  async trocarCapa(id: number, ev: Event) {
+  async trocarCapa(id: string | number, ev: Event) {
     const arq = (ev.target as HTMLInputElement).files?.[0];
     if (!arq) return;
     try {
@@ -163,19 +201,22 @@ export class Home {
   }
 
   // ---- Ações do cliente ----
-  reservar(id: number, titulo: string) {
+  reservar(id: string | number, titulo: string) {
     this.livros.update(l => l.map(x => x.id === id && x.status === 'disponivel'
       ? { ...x, status: 'reservado' as Status, reservadoPor: this.usuario().nome } : x));
     this.aviso.set(`"${titulo}" reservado. Retire na biblioteca no balcão de atendimento.`);
   }
 
-  cancelar(id: number) {
+  cancelar(id: string | number) {
     this.alterarStatus(id, 'disponivel');
     this.aviso.set('Reserva cancelada.');
   }
 
   // ---- Utilitários ----
-  cor(id: number) { return CORES[id % CORES.length]; }
+  cor(id: string | number) {
+    const index = typeof id === 'number' ? id : [...id].reduce((total, char) => total + char.charCodeAt(0), 0);
+    return CORES[index % CORES.length];
+  }
 
   /** Em produção, envie o arquivo para sua API/storage e guarde só a URL. */
   private lerCapa(arquivo: File): Promise<string> {
@@ -199,5 +240,19 @@ export class Home {
       if (s === 'claro' || s === 'escuro') return s;
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
     } catch { return 'claro'; }
+  }
+
+  private usuarioInicial(): { nome: string; perfil: Perfil } {
+    try {
+      const salvo = localStorage.getItem('acervo-usuario');
+      if (salvo) {
+        const usuario = JSON.parse(salvo) as { nome?: string; perfil?: string };
+        return {
+          nome: usuario.nome || 'Leitor',
+          perfil: usuario.perfil === 'ADMIN' ? 'admin' : 'cliente',
+        };
+      }
+    } catch {}
+    return { nome: 'Marina', perfil: 'admin' };
   }
 }

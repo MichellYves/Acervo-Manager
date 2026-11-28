@@ -1,7 +1,7 @@
 package com.acervo.backend.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 public record LivroRequestDTO(
      @NotBlank(message = "O título é obrigatório")
@@ -13,7 +13,7 @@ public record LivroRequestDTO(
     @NotBlank(message = "Informe a editora do livro")
     String editora,
     
-    @NotBlank(message = "Informe o ano de publicação do livro")
+    @NotNull(message = "Informe o ano de publicação do livro")
     Integer anoPublicacao,
     
     @NotBlank(message = "O ISBN é obrigatório")

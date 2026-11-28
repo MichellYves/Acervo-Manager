@@ -6,10 +6,11 @@ import com.acervo.backend.model.Usuario;
 public record UsuarioResponseDTO(
     UUID id,
     String email,
-    String nome
+    String nome,
+    String perfil
     
 ) {
     public UsuarioResponseDTO(Usuario usuario) {
-       this(usuario.getId(), usuario.getEmail(), usuario.getNome());
+       this(usuario.getId(), usuario.getEmail(), usuario.getNome(), usuario.getPerfil().name());
     }
 }

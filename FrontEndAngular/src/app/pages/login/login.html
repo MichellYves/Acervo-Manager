@@ -38,11 +38,14 @@
       </div>
 
       <!-- Formulário de Login -->
-      <form *ngIf="isLogin" class="space-y-6">
+      <form *ngIf="isLogin" class="space-y-6" (ngSubmit)="enviar()">
         <div>
           <label class="block text-xs uppercase tracking-wider mb-2 font-medium">E-mail</label>
           <input 
             type="email" 
+            name="email"
+            [(ngModel)]="email"
+            required
             placeholder="seu@email.com" 
             class="w-full bg-transparent border border-black/30 p-3 text-sm focus:outline-none focus:border-black transition-colors"
           />
@@ -51,23 +54,30 @@
           <label class="block text-xs uppercase tracking-wider mb-2 font-medium">Senha</label>
           <input 
             type="password" 
+            name="senha"
+            [(ngModel)]="senha"
+            required
             placeholder="••••••••" 
             class="w-full bg-transparent border border-black/30 p-3 text-sm focus:outline-none focus:border-black transition-colors"
           />
         </div>
         <button 
-          type="submit" 
+          type="submit"
+          [disabled]="carregando"
           class="w-full bg-black text-white py-3 text-sm font-medium hover:bg-neutral-800 transition-colors">
-          Acessar Sistema
+          {{ carregando ? 'Aguarde...' : 'Acessar Sistema' }}
         </button>
       </form>
 
       <!-- Formulário de Cadastro -->
-      <form *ngIf="!isLogin" class="space-y-6">
+      <form *ngIf="!isLogin" class="space-y-6" (ngSubmit)="enviar()">
         <div>
           <label class="block text-xs uppercase tracking-wider mb-2 font-medium">Nome Completo</label>
           <input 
             type="text" 
+            name="nome"
+            [(ngModel)]="nome"
+            required
             placeholder="Seu nome" 
             class="w-full bg-transparent border border-black/30 p-3 text-sm focus:outline-none focus:border-black transition-colors"
           />
@@ -76,6 +86,9 @@
           <label class="block text-xs uppercase tracking-wider mb-2 font-medium">E-mail</label>
           <input 
             type="email" 
+            name="emailCadastro"
+            [(ngModel)]="email"
+            required
             placeholder="seu@email.com" 
             class="w-full bg-transparent border border-black/30 p-3 text-sm focus:outline-none focus:border-black transition-colors"
           />
@@ -84,16 +97,23 @@
           <label class="block text-xs uppercase tracking-wider mb-2 font-medium">Senha</label>
           <input 
             type="password" 
+            name="senhaCadastro"
+            [(ngModel)]="senha"
+            minlength="6"
+            required
             placeholder="Mínimo de 6 caracteres" 
             class="w-full bg-transparent border border-black/30 p-3 text-sm focus:outline-none focus:border-black transition-colors"
           />
         </div>
         <button 
-          type="submit" 
+          type="submit"
+          [disabled]="carregando"
           class="w-full bg-black text-white py-3 text-sm font-medium hover:bg-neutral-800 transition-colors">
-          Cadastrar
+          {{ carregando ? 'Aguarde...' : 'Cadastrar' }}
         </button>
       </form>
+
+      <p *ngIf="erro" class="mt-4 text-sm text-red-600" role="alert">{{ erro }}</p>
 
     </div>
   </div>

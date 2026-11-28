@@ -3,6 +3,7 @@
     <div class="wrap bar">
       <span class="brand">Acervo Manager</span>
       <div class="user">
+        <span class="muted" role="status">{{ statusNode() }}</span>
         <span class="muted">{{ usuario().nome }} · {{ ehAdmin() ? 'Administrador' : 'Leitor' }}</span>
         <button class="btn btn-text tema" (click)="alternarTema()"
                 [attr.aria-label]="tema() === 'escuro' ? 'Mudar para tema claro' : 'Mudar para tema escuro'">
