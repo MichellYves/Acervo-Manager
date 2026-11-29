@@ -3307,6 +3307,7 @@ int id enterAlwaysCollapsed 0x7f0800b9
 int id exitUntilCollapsed 0x7f0800ba
 int id expand_activities_button 0x7f0800bb
 int id expanded_menu 0x7f0800bc
+int id fab_add_book 0x7f080212
 int id fade 0x7f0800bd
 int id fill 0x7f0800be
 int id fill_horizontal 0x7f0800bf

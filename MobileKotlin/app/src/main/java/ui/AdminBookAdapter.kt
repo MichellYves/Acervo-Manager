@@ -37,11 +37,11 @@ class AdminBookAdapter(
         if (isAvailable) {
             holder.statusBadge.text = "Disponível"
             holder.statusBadge.setTextColor(Color.parseColor("#34D399"))
-            holder.statusBadge.setBackgroundColor(Color.parseColor("#064E3B"))
+                                                                                        // removi o preenchimento do dísponivel
         } else {
             holder.statusBadge.text = "Reservado"
             holder.statusBadge.setTextColor(Color.parseColor("#FBBF24"))
-            holder.statusBadge.setBackgroundColor(Color.parseColor("#451A03"))
+                                                                                        // removi o preenchimento do reservado
         }
 
         // remove listener antigo antes de setar isChecked para evitar loop ao reciclar views

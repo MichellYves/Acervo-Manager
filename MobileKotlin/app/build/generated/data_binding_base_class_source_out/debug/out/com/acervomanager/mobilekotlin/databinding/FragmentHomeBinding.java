@@ -5,24 +5,28 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
 import com.acervomanager.mobilekotlin.R;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import java.lang.NullPointerException;
 import java.lang.Override;
 import java.lang.String;
 
 public final class FragmentHomeBinding implements ViewBinding {
   @NonNull
-  private final NestedScrollView rootView;
+  private final FrameLayout rootView;
 
   @NonNull
   public final EditText editSearch;
+
+  @NonNull
+  public final FloatingActionButton fabAddBook;
 
   @NonNull
   public final TextView filterAll;
@@ -36,11 +40,13 @@ public final class FragmentHomeBinding implements ViewBinding {
   @NonNull
   public final RecyclerView recyclerviewBooks;
 
-  private FragmentHomeBinding(@NonNull NestedScrollView rootView, @NonNull EditText editSearch,
-      @NonNull TextView filterAll, @NonNull TextView filterAvailable,
-      @NonNull TextView filterReserved, @NonNull RecyclerView recyclerviewBooks) {
+  private FragmentHomeBinding(@NonNull FrameLayout rootView, @NonNull EditText editSearch,
+      @NonNull FloatingActionButton fabAddBook, @NonNull TextView filterAll,
+      @NonNull TextView filterAvailable, @NonNull TextView filterReserved,
+      @NonNull RecyclerView recyclerviewBooks) {
     this.rootView = rootView;
     this.editSearch = editSearch;
+    this.fabAddBook = fabAddBook;
     this.filterAll = filterAll;
     this.filterAvailable = filterAvailable;
     this.filterReserved = filterReserved;
@@ -49,7 +55,7 @@ public final class FragmentHomeBinding implements ViewBinding {
 
   @Override
   @NonNull
-  public NestedScrollView getRoot() {
+  public FrameLayout getRoot() {
     return rootView;
   }
 
@@ -80,6 +86,12 @@ public final class FragmentHomeBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.fab_add_book;
+      FloatingActionButton fabAddBook = ViewBindings.findChildViewById(rootView, id);
+      if (fabAddBook == null) {
+        break missingId;
+      }
+
       id = R.id.filter_all;
       TextView filterAll = ViewBindings.findChildViewById(rootView, id);
       if (filterAll == null) {
@@ -104,7 +116,7 @@ public final class FragmentHomeBinding implements ViewBinding {
         break missingId;
       }
 
-      return new FragmentHomeBinding((NestedScrollView) rootView, editSearch, filterAll,
+      return new FragmentHomeBinding((FrameLayout) rootView, editSearch, fabAddBook, filterAll,
           filterAvailable, filterReserved, recyclerviewBooks);
     }
     String missingId = rootView.getResources().getResourceName(id);

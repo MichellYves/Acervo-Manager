@@ -36,6 +36,7 @@ id edit_author
 id edit_genre
 id edit_search
 id edit_title
+id fab_add_book
 id filter_all
 id filter_available
 id filter_reserved

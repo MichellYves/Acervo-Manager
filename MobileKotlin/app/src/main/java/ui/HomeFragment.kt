@@ -79,6 +79,24 @@ class HomeFragment : Fragment() {
             adapter.updateBooks(filtered)
         }
 
+        val fabAddBook = view.findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fab_add_book)
+        fabAddBook.setOnClickListener {
+            val dialog = AddBookBottomSheet()
+            dialog.show(parentFragmentManager, "AddBookDialog")
+        }
+
+        parentFragmentManager.setFragmentResultListener("new_book_result", viewLifecycleOwner) { _, bundle ->
+            val title = bundle.getString("title").orEmpty()
+            val author = bundle.getString("author").orEmpty()
+            val genre = bundle.getString("genre").orEmpty()
+            val status = bundle.getString("status") ?: "Disponível"
+
+            if (title.isNotBlank() && author.isNotBlank()) {
+                BooksStore.books.add(0, Book(title, author, genre, status))
+                applyFilters()
+            }
+        }
+
         adapter = BookAdapter(
             books = BooksStore.books.toList(),
             onFavoriteClick = { clickedBook ->
@@ -145,6 +163,7 @@ class HomeFragment : Fragment() {
 
         applyFilters()
         return view
+
     }
 
     override fun onResume() {
