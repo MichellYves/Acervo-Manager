@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.NotBlank;
 
 public record LivroRequestDTO(
-     @NotBlank(message = "O título é obrigatório")
+    @NotBlank(message = "O título é obrigatório")
     String titulo,
 
     @NotBlank(message = "O autor é obrigatório")

@@ -1,10 +1,16 @@
-import { IsInt, IsNotEmpty, IsPositive, IsString, Max, Min } from 'class-validator';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class AddCartItemDto {
-  @IsInt({ message: 'O bookId deve ser um número inteiro.' })
-  @IsPositive({ message: 'O bookId deve ser maior que zero.' })
+  @IsUUID('all', { message: 'O bookId deve ser um UUID válido.' })
   @IsNotEmpty({ message: 'O bookId é obrigatório.' })
-  bookId: number;
+  bookId: string;
 
   @IsString({ message: 'O title deve ser um texto.' })
   @IsNotEmpty({ message: 'O title é obrigatório.' })

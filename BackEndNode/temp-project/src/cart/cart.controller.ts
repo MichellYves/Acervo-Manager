@@ -42,10 +42,13 @@ export class CartController {
 
   @Post('checkout')
   checkout(
-    @Query('userId') userId?: string,
+    @Query('userId') queryUserId?: string,
     @Headers('x-user-id') headerUserId?: string,
-  ): CheckoutSummary {
-    return this.cartService.checkout(this.resolveUserId(userId, headerUserId));
+    @Body('userId') bodyUserId?: string,
+  ): Promise<CheckoutSummary> {
+    const resolvedUserId =
+      bodyUserId || this.resolveUserId(queryUserId, headerUserId);
+    return this.cartService.checkout(resolvedUserId);
   }
 
   @Delete('items/:bookId')

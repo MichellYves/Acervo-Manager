@@ -13,12 +13,15 @@ export interface CheckoutSummary {
   totalBooks: number;
   items: CartItem[];
   checkedOutAt: string;
+  emprestimos?: unknown[];
 }
 
 @Injectable()
 export class CartService {
   private readonly maxBooksPerCart = 3;
   private readonly carts = new Map<string, CartItem[]>();
+  private readonly springBaseUrl =
+    process.env.SPRING_API_URL ?? 'http://localhost:8080';
 
   getCart(userId: string): CartItem[] {
     return this.carts.get(userId) ?? [];
@@ -77,7 +80,7 @@ export class CartService {
     };
   }
 
-  checkout(userId: string): CheckoutSummary {
+  async checkout(userId: string): Promise<CheckoutSummary> {
     const currentCart = this.getCart(userId);
 
     if (currentCart.length === 0) {
@@ -87,7 +90,39 @@ export class CartService {
     }
 
     const checkedOutItems = [...currentCart];
-    this.carts.set(userId, []);
+    const emprestimosCriados: unknown[] = [];
+
+    for (const item of checkedOutItems) {
+      let response: Response;
+
+      try {
+        response = await fetch(`${this.springBaseUrl}/emprestimos`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            usuarioId: userId,
+            livroId: String(item.bookId),
+          }),
+        });
+      } catch {
+        throw new BadRequestException(
+          'Não foi possível conectar ao serviço Spring Boot para concluir o empréstimo.',
+        );
+      }
+
+      if (!response.ok) {
+        const errorBody = await response.text();
+        throw new BadRequestException(
+          `Falha ao registrar empréstimo do livro ${item.bookId}: ${errorBody || response.statusText}`,
+        );
+      }
+
+      emprestimosCriados.push(await response.json());
+    }
+
+    this.clearCart(userId);
 
     return {
       message: 'Checkout realizado com sucesso.',
@@ -95,6 +130,7 @@ export class CartService {
       totalBooks: checkedOutItems.length,
       items: checkedOutItems,
       checkedOutAt: new Date().toISOString(),
+      emprestimos: emprestimosCriados,
     };
   }
 }

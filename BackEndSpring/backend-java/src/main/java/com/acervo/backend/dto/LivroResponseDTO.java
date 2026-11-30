@@ -1,7 +1,6 @@
 package com.acervo.backend.dto;
 
 import java.util.UUID;
-
 import com.acervo.backend.model.Livro;
 
 public record LivroResponseDTO(

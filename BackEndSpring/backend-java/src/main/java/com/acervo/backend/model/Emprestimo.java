@@ -44,7 +44,7 @@ public class Emprestimo {
     @Column(nullable = false)
     private LocalDate devolucaoPrevista;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDate devolucaoReal;
 
     @Enumerated(EnumType.STRING)
