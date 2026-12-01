@@ -3,7 +3,7 @@
 
     <item
         android:id="@+id/navigation_home"
-        android:icon="@drawable/ic_home_black_24dp"
+        android:icon="@drawable/ic_home"
         android:title="@string/title_home" />
 
     <item
@@ -11,5 +11,9 @@
         android:icon="@drawable/ic_favorite"
         android:title="@string/title_favorites" />
 
+    <item
+        android:id="@+id/navigation_admin"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="Administrar" />
 
 </menu>
